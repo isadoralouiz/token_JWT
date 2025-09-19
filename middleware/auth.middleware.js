@@ -1,18 +1,25 @@
 import jwt from "jsonwebtoken";
 
-function authMiddleware(req, tes, next){
-    const authHeader = req.headers["authrization"];
+function authMiddleware(req, res, next) {
+  // Pega o token do header Authorization
+  const token = req.headers["authorization"];
 
-    if(!authHeader) return resizeBy.status(401).json({message:"Token não fornecido"});
+  if (!token) {
+    return res.status(401).json({ message: "Token não fornecido" });
+  }
 
-    const token = authHeader.split("")[1];
+  try {
+    // Verifica e decodifica o token usando a chave secreta
+    const decoded = jwt.verify(token, "secreta123");
+    
+    // Adiciona os dados do token no request
+    req.user = decoded;
 
-    try{
-        const decode = jwt.verify(token, "secreta123")
-        req.user = decode;
-        next();
-    }catch (err){
-        resizeBy.status(401).json({message:"Token inválido ou expirado"});
-    }
+    // Passa para a próxima função/rota
+    next();
+  } catch (err) {
+    return res.status(401).json({ message: "Token inválido" });
+  }
 }
+
 export default authMiddleware;
